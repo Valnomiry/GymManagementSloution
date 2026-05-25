@@ -1,3 +1,8 @@
+using GymManagement.DAL.Repositories.Clasess;
+using GymManagement.DAL.Repositories.Interfaces;
+using GymManagement.DbContexts;
+using Microsoft.EntityFrameworkCore;
+
 namespace GymManagement
 {
     public class Program
@@ -8,6 +13,12 @@ namespace GymManagement
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+            builder.Services.AddScoped<IPlanRepository, PlanRepository>();
+            builder.Services.AddDbContext<GymDbContext>(options =>
+            {
+                //options.UseSqlServer("Server=.;Database=GymDb;Trusted_Connection=true;TrustServerCertificate=true");
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnecation"));
+            });
 
             var app = builder.Build();
 

@@ -13,6 +13,7 @@ namespace GymManagement.Conifigurationa
                 .HasMaxLength(50);
 
             builder.Property(p => p.Description)
+                .HasColumnType("varchar")
                 .HasMaxLength (200);
 
             builder.Property(p => p.Price)
