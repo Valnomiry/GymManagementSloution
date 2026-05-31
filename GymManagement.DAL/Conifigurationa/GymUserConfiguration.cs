@@ -28,7 +28,7 @@ namespace GymManagement.DAL.Conifigurationa
             {
                 address.Property(a => a.Street).HasColumnName("Street").HasColumnType("varchar(30)");
                 address.Property(a => a.City).HasColumnName("City").HasColumnType("varchar(30)");
-                address.Property(a => a.BuidlingNumber).HasColumnName("BuidlingNumber");
+                address.Property(a => a.BuildingNumber).HasColumnName("BuildingNumber");
             });
 
             builder.ToTable(tb =>
