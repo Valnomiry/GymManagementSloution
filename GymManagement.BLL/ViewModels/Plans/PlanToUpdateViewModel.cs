@@ -1,0 +1,21 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace GymManagement.BLL.ViewModels.Plans
+{
+    public class PlanToUpdateViewModel
+    {
+        public string Name { get; set; } = default!;
+
+        [Required(ErrorMessage = "Description is required")]
+        [StringLength(200, MinimumLength = 2, ErrorMessage = "Description must be between 2 and 200 characters")]
+        public string Description { get; set; } = default!;
+
+        [Required(ErrorMessage = "Price is required")]
+        [Range(0.01, 9999999.99, ErrorMessage = "Price must be greater than 0")]
+        public decimal Price { get; set; }
+
+        [Required(ErrorMessage = "Duration is required")]
+        [Range(1, 365, ErrorMessage = "Duration must be between 1 and 365 days")]
+        public int DurationDays { get; set; }
+    }
+}

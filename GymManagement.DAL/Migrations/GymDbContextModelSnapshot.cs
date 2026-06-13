@@ -383,6 +383,38 @@ namespace GymManagement.Migrations
                         {
                             t.HasCheckConstraint("PlanDurationCheck", "DurationDays between 1 and 365");
                         });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 5, 19, 21, 50, 54, 0, DateTimeKind.Utc),
+                            Description = "Manage your gym membership packages",
+                            DurationDays = 30,
+                            IsActive = true,
+                            Name = "Basic Plan",
+                            Price = 300.00m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 5, 19, 21, 50, 54, 0, DateTimeKind.Utc),
+                            Description = "Manage your gym membership packages",
+                            DurationDays = 30,
+                            IsActive = true,
+                            Name = "Standard Plan",
+                            Price = 400.00m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 5, 19, 21, 50, 54, 0, DateTimeKind.Utc),
+                            Description = "Manage your gym membership packages",
+                            DurationDays = 30,
+                            IsActive = false,
+                            Name = "Premium Plan",
+                            Price = 500.00m
+                        });
                 });
 
             modelBuilder.Entity("GymManagement.DAL.Models.Booking", b =>

@@ -23,6 +23,8 @@ namespace GymManagement
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnecation"));
             });
             builder.Services.AddScoped<IMemberService, MemberService>();
+            builder.Services.AddScoped<IPlanService, PlanService>();
+            builder.Services.AddScoped<ITrainerService, TrainerService>();
 
             var app = builder.Build();
 

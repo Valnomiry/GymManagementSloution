@@ -1,7 +1,5 @@
 ﻿using GymManagement.BLL.Services.Interfaces;
-using GymManagement.DAL.Models;
-using GymManagement.DAL.Repositories.Clasess;
-using GymManagement.DAL.Repositories.Interfaces;
+using GymManagement.BLL.ViewModels.Members;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymManagement.PL.Controllers
@@ -16,8 +14,116 @@ namespace GymManagement.PL.Controllers
         }
         public async Task<IActionResult> Index(CancellationToken ct)
         {
-            var member=await _memberService.GetAllMembersAsync(ct);
+            var member = await _memberService.GetAllMembersAsync(ct);
             return View(member);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Create()
+        {
+
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Create(CreateMemberViewModel model, CancellationToken ct)
+        {
+            if (ModelState.IsValid)
+            {
+                var result = await _memberService.CreateMemberAsync(model, ct);
+                if (result)
+                {
+                    TempData["SuccessMessage"] = "Member created succesfully.";
+                }
+                else
+                    TempData["ErrorMessage"] = "Failed to create member .";
+
+                return RedirectToAction("Index");
+            }
+            return View();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> MemberDetails(int id, CancellationToken ct)
+        {
+            var member = await _memberService.GetMemberDetailsAsync(id, ct);
+            if (member is null)
+            {
+                TempData["ErrorMessage"] = "Member Not Found";
+                return RedirectToAction("Index");
+            }
+            return View(member);
+        }
+        
+        [HttpGet]
+        public async Task<IActionResult> HealthRecordDetails(int id, CancellationToken ct)
+        {
+            var member = await _memberService.GetMemberHealthRecordAsync(id, ct);
+            if (member is null)
+            {
+                TempData["ErrorMessage"] = "health record Not Found";
+                return RedirectToAction("Index");
+            }
+            return View(member);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditMember(int id, CancellationToken ct)
+        {
+            var member = await _memberService.GetMemberToUpdateAsync(id, ct);
+            if (member is null)
+            {
+                TempData["ErrorMessage"] = "member Not Found";
+                return RedirectToAction("Index");
+            }
+            return View(member);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EditMember(int id, MemberToUpdateViewModel model, CancellationToken ct)
+        {
+            if (ModelState.IsValid)
+            {
+                var result = await _memberService.UpdateMemberAsync(id,model,ct);
+                if (result)
+                {
+                    TempData["SuccessMessage"] = "Member Edited succesfully.";
+                }
+                else
+                    TempData["ErrorMessage"] = "Failed to Edit member .";
+
+                return RedirectToAction("Index");
+            }
+            return View(model);
+        }
+
+
+        [HttpGet]
+        public async Task<IActionResult> Delete(int id, CancellationToken ct)
+        {
+            var member = await _memberService.GetMemberDetailsAsync(id, ct);
+            if (member is null)
+            {
+                TempData["ErrorMessage"] = "member Not Found";
+                return RedirectToAction("Index");
+            }
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteConfirmed(int id, MemberToUpdateViewModel model, CancellationToken ct)
+        {
+                var result = await _memberService.DeleteMemberAsync(id, ct);
+                if (result)
+                {
+                    TempData["SuccessMessage"] = "Member Deleted succesfully.";
+                }
+                else
+                    TempData["ErrorMessage"] = "Failed to Delete member .";
+
+                return RedirectToAction("Index");
+            
+            
         }
     }
 }

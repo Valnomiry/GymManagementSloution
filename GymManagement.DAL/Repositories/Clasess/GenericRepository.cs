@@ -2,6 +2,7 @@
 using GymManagement.DAL.Repositories.Interfaces;
 using GymManagement.DbContexts;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace GymManagement.DAL.Repositories.Clasess
 {
@@ -36,6 +37,16 @@ namespace GymManagement.DAL.Repositories.Clasess
         {
             _context.Set<TEntity>().Remove(entity);
             return await _context.SaveChangesAsync();
+        }
+
+        public async Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken ct = default)
+        {
+         return await _dbSet.AnyAsync(predicate, ct); 
+        }
+
+        public async Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken ct = default)
+        {
+            return  await _dbSet.FirstOrDefaultAsync(predicate,ct);
         }
     }
 }
