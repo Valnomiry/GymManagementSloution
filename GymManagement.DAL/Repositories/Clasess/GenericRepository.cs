@@ -6,7 +6,7 @@ using System.Linq.Expressions;
 
 namespace GymManagement.DAL.Repositories.Clasess
 {
-    public class GenericRepository<TEntity> : IGenericRepository<TEntity> where TEntity : BaseEntity, new()
+    public class GenericRepository<TEntity> : IGenericRepository<TEntity> where TEntity : BaseEntity
     {
         private readonly GymDbContext _context;
         private readonly DbSet<TEntity> _dbSet;
@@ -21,22 +21,19 @@ namespace GymManagement.DAL.Repositories.Clasess
 
         public async Task<TEntity?> GetByIdAsync(int id, CancellationToken ct = default)
             => await _dbSet.FindAsync(id);
-        public async Task<int> AddAsync(TEntity entity, CancellationToken ct = default)
+        public void Add(TEntity entity )
         {
-           await _dbSet.AddAsync(entity,ct);
-            return await  _context.SaveChangesAsync();
+            _dbSet.Add(entity);
         }
 
-        public async Task<int> UpdateAsync(TEntity entity, CancellationToken ct = default)
+        public void Update(TEntity entity )
         {
             _dbSet.Update(entity);
-            return await _context.SaveChangesAsync();
         }
 
-        public async Task<int> DeleteAsync(TEntity entity, CancellationToken ct = default)
+        public void Delete(TEntity entity)
         {
             _context.Set<TEntity>().Remove(entity);
-            return await _context.SaveChangesAsync();
         }
 
         public async Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken ct = default)

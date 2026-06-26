@@ -8,20 +8,18 @@ namespace GymManagement.BLL.Services.Classes
 {
     public class PlanService : IPlanService
     {
-        private readonly IGenericRepository<Plan> _planRepository;
-        private readonly IGenericRepository<MemberShip> _memberShipRepository;
+    
+        private readonly IUnitOfWork _unitOfWork;
 
-        public PlanService(
-            IGenericRepository<Plan> planRepository,
-            IGenericRepository<MemberShip> memberShipRepository)
+        public PlanService(IUnitOfWork unitOfWork)
         {
-            _planRepository = planRepository;
-            _memberShipRepository = memberShipRepository;
+            
+            this._unitOfWork = unitOfWork;
         }
 
         public async Task<IEnumerable<PlanViewModel>> GetAllPlansAsync(CancellationToken ct)
         {
-            var plans = await _planRepository.GetAllAsync(ct: ct);
+            var plans = await _unitOfWork.GetRepository<Plan>().GetAllAsync(ct: ct);
 
             return plans.Select(p => new PlanViewModel
             {
@@ -36,7 +34,7 @@ namespace GymManagement.BLL.Services.Classes
 
         public async Task<PlanViewModel?> GetPlanDetailsAsync(int planId, CancellationToken ct)
         {
-            var plan = await _planRepository.GetByIdAsync(planId, ct);
+            var plan = await _unitOfWork.GetRepository<Plan>().GetByIdAsync(planId, ct);
             if (plan is null) return null;
 
             return new PlanViewModel
@@ -52,7 +50,7 @@ namespace GymManagement.BLL.Services.Classes
 
         public async Task<PlanToUpdateViewModel?> GetPlanToUpdateAsync(int planId, CancellationToken ct)
         {
-            var plan = await _planRepository.GetByIdAsync(planId, ct);
+            var plan = await _unitOfWork.GetRepository<Plan>().GetByIdAsync(planId, ct);
             if (plan is null) return null;
 
             return new PlanToUpdateViewModel
@@ -66,7 +64,7 @@ namespace GymManagement.BLL.Services.Classes
 
         public async Task<bool> UpdatePlanAsync(int planId, PlanToUpdateViewModel model, CancellationToken ct)
         {
-            var plan = await _planRepository.GetByIdAsync(planId, ct);
+            var plan = await _unitOfWork.GetRepository<Plan>().GetByIdAsync(planId, ct);
             if (plan is null) return false;
 
             if (!string.Equals(plan.Name, model.Name, StringComparison.Ordinal))
@@ -80,13 +78,14 @@ namespace GymManagement.BLL.Services.Classes
             plan.DurationDays = model.DurationDays;
             plan.UpdatedAt = DateTime.UtcNow;
 
-            var count = await _planRepository.UpdateAsync(plan, ct);
+            _unitOfWork.GetRepository<Plan>().Update(plan);
+            var count = await _unitOfWork.SaveChangesAsync(ct); 
             return count > 0;
         }
 
         public async Task<bool> TogglePlanActiveStatusAsync(int planId, CancellationToken ct)
         {
-            var plan = await _planRepository.GetByIdAsync(planId, ct);
+            var plan = await _unitOfWork.GetRepository<Plan>().GetByIdAsync(planId, ct);
             if (plan is null) return false;
 
             if (plan.IsActive && await HasActiveMembershipsAsync(planId, ct))
@@ -95,13 +94,14 @@ namespace GymManagement.BLL.Services.Classes
             plan.IsActive = !plan.IsActive;
             plan.UpdatedAt = DateTime.UtcNow;
 
-            var count = await _planRepository.UpdateAsync(plan, ct);
+            _unitOfWork.GetRepository<Plan>().Update(plan);
+            var count = await _unitOfWork.SaveChangesAsync(ct);
             return count > 0;
         }
 
         private Task<bool> HasActiveMembershipsAsync(int planId, CancellationToken ct)
         {
-            return _memberShipRepository.AnyAsync(
+            return _unitOfWork.GetRepository<MemberShip>().AnyAsync(
                 m => m.PlanId == planId && m.EndDate > DateTime.UtcNow,
                 ct);
         }

@@ -11,7 +11,7 @@ namespace GymManagement.DAL.Models
     {
         public string? Photo { get; set; }
         public HealthRecord HealthRecord { get; set; }
-        public ICollection<MemberShip> Plans { get; set; }
+        public ICollection<Plan> Plans { get; set; }
         public ICollection<Booking> Sessions{ get; set; }
 
     }
