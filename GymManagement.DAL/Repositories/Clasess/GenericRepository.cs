@@ -14,19 +14,19 @@ namespace GymManagement.DAL.Repositories.Clasess
         public GenericRepository(GymDbContext context)
         {
             _context = context;
-            _dbSet= _context.Set<TEntity>();
+            _dbSet = _context.Set<TEntity>();
         }
         public async Task<IEnumerable<TEntity>> GetAllAsync(bool tracking = false, CancellationToken ct = default)
             => tracking ? await _dbSet.ToListAsync(ct) : await _dbSet.AsNoTracking().ToListAsync(ct);
 
         public async Task<TEntity?> GetByIdAsync(int id, CancellationToken ct = default)
             => await _dbSet.FindAsync(id);
-        public void Add(TEntity entity )
+        public void Add(TEntity entity)
         {
             _dbSet.Add(entity);
         }
 
-        public void Update(TEntity entity )
+        public void Update(TEntity entity)
         {
             _dbSet.Update(entity);
         }
@@ -38,12 +38,17 @@ namespace GymManagement.DAL.Repositories.Clasess
 
         public async Task<bool> AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken ct = default)
         {
-         return await _dbSet.AnyAsync(predicate, ct); 
+            return await _dbSet.AnyAsync(predicate, ct);
         }
 
         public async Task<TEntity?> FirstOrDefaultAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken ct = default)
         {
-            return  await _dbSet.FirstOrDefaultAsync(predicate,ct);
+            return await _dbSet.FirstOrDefaultAsync(predicate, ct);
+        }
+
+        public async Task<int> CountAsync(Expression<Func<TEntity, bool>> predicate = null, CancellationToken ct = default)
+        {
+            return predicate == null ? await _context.Set<TEntity>().AsNoTracking().CountAsync(ct) : await _context.Set<TEntity>().AsNoTracking().CountAsync(predicate, ct);
         }
     }
 }

@@ -2,11 +2,6 @@
 using GymManagement.DAL.Repositories.Interfaces;
 using GymManagement.DbContexts;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace GymManagement.DAL.Repositories.Clasess
 {
@@ -14,7 +9,7 @@ namespace GymManagement.DAL.Repositories.Clasess
     {
         private readonly GymDbContext _context;
 
-        public SessionRepository(GymDbContext context):base(context)
+        public SessionRepository(GymDbContext context) : base(context)
         {
             this._context = context;
         }
@@ -25,7 +20,11 @@ namespace GymManagement.DAL.Repositories.Clasess
 
         public async Task<int> GetCountOfBookedSlotsAsync(int sessionId, CancellationToken ct)
         {
-            return await _context.Bookings.AsNoTracking().CountAsync(b=>b.SessionId == sessionId);
+            return await _context.Bookings.AsNoTracking().CountAsync(b => b.SessionId == sessionId);
         }
+
+        public async Task<Session?> GetSessionByIdWithTrainerAndCategoryAsync(int sessionId, CancellationToken ct = default)
+            => await _context.Sessions.AsNoTracking().Include(s => s.Trainer).Include(s => s.Category).FirstOrDefaultAsync(s => s.Id == sessionId, ct);
+
     }
 }

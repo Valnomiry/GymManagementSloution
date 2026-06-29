@@ -46,7 +46,7 @@ namespace GymManagement.Migrations
 
                     b.HasIndex("SessionId");
 
-                    b.ToTable("Bookings");
+                    b.ToTable("Bookings", (string)null);
                 });
 
             modelBuilder.Entity("GymManagement.DAL.Models.Category", b =>
@@ -70,7 +70,7 @@ namespace GymManagement.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Categories");
+                    b.ToTable("Categories", (string)null);
 
                     b.HasData(
                         new
@@ -140,7 +140,7 @@ namespace GymManagement.Migrations
                     b.HasIndex("MemberId")
                         .IsUnique();
 
-                    b.ToTable("HealthRecords");
+                    b.ToTable("HealthRecords", (string)null);
                 });
 
             modelBuilder.Entity("GymManagement.DAL.Models.Member", b =>
@@ -192,7 +192,7 @@ namespace GymManagement.Migrations
                     b.HasIndex("Phone")
                         .IsUnique();
 
-                    b.ToTable("Members", t =>
+                    b.ToTable("Members", null, t =>
                         {
                             t.HasCheckConstraint("EmailCheck", "Email like '_%@_%._%'");
 
@@ -232,7 +232,7 @@ namespace GymManagement.Migrations
 
                     b.HasIndex("PlanId");
 
-                    b.ToTable("MemberShips");
+                    b.ToTable("MemberShips", (string)null);
                 });
 
             modelBuilder.Entity("GymManagement.DAL.Models.Session", b =>
@@ -274,7 +274,7 @@ namespace GymManagement.Migrations
 
                     b.HasIndex("TrainerId");
 
-                    b.ToTable("Sessions", t =>
+                    b.ToTable("Sessions", null, t =>
                         {
                             t.HasCheckConstraint("SessionCapacityCheck", "Capacity between 1 and 25");
 
@@ -331,7 +331,7 @@ namespace GymManagement.Migrations
                     b.HasIndex("Phone")
                         .IsUnique();
 
-                    b.ToTable("Trainers", t =>
+                    b.ToTable("Trainers", null, t =>
                         {
                             t.HasCheckConstraint("EmailCheck", "Email like '_%@_%._%'")
                                 .HasName("EmailCheck1");
@@ -379,41 +379,9 @@ namespace GymManagement.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Plans", t =>
+                    b.ToTable("Plans", null, t =>
                         {
                             t.HasCheckConstraint("PlanDurationCheck", "DurationDays between 1 and 365");
-                        });
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            CreatedAt = new DateTime(2026, 5, 19, 21, 50, 54, 0, DateTimeKind.Utc),
-                            Description = "Manage your gym membership packages",
-                            DurationDays = 30,
-                            IsActive = true,
-                            Name = "Basic Plan",
-                            Price = 300.00m
-                        },
-                        new
-                        {
-                            Id = 2,
-                            CreatedAt = new DateTime(2026, 5, 19, 21, 50, 54, 0, DateTimeKind.Utc),
-                            Description = "Manage your gym membership packages",
-                            DurationDays = 30,
-                            IsActive = true,
-                            Name = "Standard Plan",
-                            Price = 400.00m
-                        },
-                        new
-                        {
-                            Id = 3,
-                            CreatedAt = new DateTime(2026, 5, 19, 21, 50, 54, 0, DateTimeKind.Utc),
-                            Description = "Manage your gym membership packages",
-                            DurationDays = 30,
-                            IsActive = false,
-                            Name = "Premium Plan",
-                            Price = 500.00m
                         });
                 });
 
@@ -454,9 +422,9 @@ namespace GymManagement.Migrations
                             b1.Property<int>("MemberId")
                                 .HasColumnType("int");
 
-                            b1.Property<int>("BuildingNumber")
+                            b1.Property<int>("BuidlingNumber")
                                 .HasColumnType("int")
-                                .HasColumnName("BuildingNumber");
+                                .HasColumnName("BuidlingNumber");
 
                             b1.Property<string>("City")
                                 .IsRequired()
@@ -470,7 +438,7 @@ namespace GymManagement.Migrations
 
                             b1.HasKey("MemberId");
 
-                            b1.ToTable("Members");
+                            b1.ToTable("Members", (string)null);
 
                             b1.WithOwner()
                                 .HasForeignKey("MemberId");
@@ -525,9 +493,9 @@ namespace GymManagement.Migrations
                             b1.Property<int>("TrainerId")
                                 .HasColumnType("int");
 
-                            b1.Property<int>("BuildingNumber")
+                            b1.Property<int>("BuidlingNumber")
                                 .HasColumnType("int")
-                                .HasColumnName("BuildingNumber");
+                                .HasColumnName("BuidlingNumber");
 
                             b1.Property<string>("City")
                                 .IsRequired()
@@ -541,7 +509,7 @@ namespace GymManagement.Migrations
 
                             b1.HasKey("TrainerId");
 
-                            b1.ToTable("Trainers");
+                            b1.ToTable("Trainers", (string)null);
 
                             b1.WithOwner()
                                 .HasForeignKey("TrainerId");

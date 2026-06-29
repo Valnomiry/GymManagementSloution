@@ -23,4 +23,10 @@
     <ProjectReference Include="..\GymManagement.BLL\GymManagement.BLL.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Update="wwwroot\Files\plans.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>
