@@ -1,11 +1,12 @@
 ﻿using GymManagement.DAL.Models;
 using GymManagement.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 
 namespace GymManagement.DbContexts
 {
-    public class GymDbContext : DbContext
+    public class GymDbContext :IdentityDbContext<ApplicationUser>
     {
 
         public GymDbContext(DbContextOptions<GymDbContext> options) : base(options)

@@ -1,16 +1,21 @@
-﻿using GymManagement.BLL.Services.Interfaces;
+﻿using GymManagement.BLL.Services.Attachment;
+using GymManagement.BLL.Services.Interfaces;
 using GymManagement.BLL.ViewModels.Members;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymManagement.PL.Controllers
 {
+    [Authorize(Roles = "SuperAdmin")]
     public class MembersController : Controller
     {
         private readonly IMemberService _memberService;
+        private readonly IAttachmentService _attachmentService;
 
-        public MembersController(IMemberService memberService)
+        public MembersController(IMemberService memberService, IAttachmentService attachmentService)
         {
             _memberService = memberService;
+            this._attachmentService = attachmentService;
         }
         public async Task<IActionResult> Index(CancellationToken ct)
         {
@@ -44,6 +49,17 @@ namespace GymManagement.PL.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> GetPicture(int id, CancellationToken ct = default)
+        {
+            var member = await _memberService.GetMemberDetailsAsync(id, ct);
+            if (member == null || string.IsNullOrWhiteSpace(member.Photo)) return NotFound();
+
+            var result = _attachmentService.GetFile("AppPictures", member.Photo);
+            if (result == null) return NotFound();
+            return File(result.Value.stream, result.Value.contentType);
+        }
+
+        [HttpGet]
         public async Task<IActionResult> MemberDetails(int id, CancellationToken ct)
         {
             var member = await _memberService.GetMemberDetailsAsync(id, ct);
@@ -54,7 +70,7 @@ namespace GymManagement.PL.Controllers
             }
             return View(member);
         }
-        
+
         [HttpGet]
         public async Task<IActionResult> HealthRecordDetails(int id, CancellationToken ct)
         {
@@ -84,7 +100,7 @@ namespace GymManagement.PL.Controllers
         {
             if (ModelState.IsValid)
             {
-                var result = await _memberService.UpdateMemberAsync(id,model,ct);
+                var result = await _memberService.UpdateMemberAsync(id, model, ct);
                 if (result)
                 {
                     TempData["SuccessMessage"] = "Member Edited succesfully.";
@@ -113,17 +129,17 @@ namespace GymManagement.PL.Controllers
         [HttpPost]
         public async Task<IActionResult> DeleteConfirmed(int id, MemberToUpdateViewModel model, CancellationToken ct)
         {
-                var result = await _memberService.DeleteMemberAsync(id, ct);
-                if (result)
-                {
-                    TempData["SuccessMessage"] = "Member Deleted succesfully.";
-                }
-                else
-                    TempData["ErrorMessage"] = "Failed to Delete member .";
+            var result = await _memberService.DeleteMemberAsync(id, ct);
+            if (result)
+            {
+                TempData["SuccessMessage"] = "Member Deleted succesfully.";
+            }
+            else
+                TempData["ErrorMessage"] = "Failed to Delete member .";
 
-                return RedirectToAction("Index");
-            
-            
+            return RedirectToAction("Index");
+
+
         }
     }
 }

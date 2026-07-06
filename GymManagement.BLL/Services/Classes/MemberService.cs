@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using GymManagement.BLL.Services.Attachment;
 using GymManagement.BLL.Services.Interfaces;
 using GymManagement.BLL.ViewModels.Members;
 using GymManagement.DAL.Models;
@@ -10,11 +11,13 @@ namespace GymManagement.BLL.Services.Classes
 
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        private readonly IAttachmentService _attachmentService;
 
-        public MemberService(IUnitOfWork unitOfWork,IMapper mapper)
-        {            
+        public MemberService(IUnitOfWork unitOfWork, IMapper mapper, IAttachmentService attachmentService)
+        {
             this._unitOfWork = unitOfWork;
             this._mapper = mapper;
+            this._attachmentService = attachmentService;
         }
         public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct)
         {
@@ -30,7 +33,7 @@ namespace GymManagement.BLL.Services.Classes
             //    Gender = m.Gender.ToString()
             //}
             //).ToList();
-            var membersViewModels=_mapper.Map<IEnumerable<MemberViewModel>>(members);
+            var membersViewModels = _mapper.Map<IEnumerable<MemberViewModel>>(members);
 
             return membersViewModels;
         }
@@ -73,6 +76,9 @@ namespace GymManagement.BLL.Services.Classes
 
             if (emailExist || phoneExist) return false;
 
+            var photoName = await _attachmentService.UploadFileAsync(model.Photo.OpenReadStream(), "AppPictures", model.Photo.FileName, ct);
+            if (string.IsNullOrWhiteSpace(photoName)) return false;
+
             //var member = new Member()
             //{
             //    Name = model.Name,
@@ -95,10 +101,15 @@ namespace GymManagement.BLL.Services.Classes
             //};
 
             var member = _mapper.Map<Member>(model);
+            member.Photo = photoName;
 
             _unitOfWork.GetRepository<Member>().Add(member);
             var count = await _unitOfWork.SaveChangesAsync(ct);
-            return count > 0;
+            if (count > 0) return true;
+
+            _attachmentService.DeleteFile("AppPictures", photoName);
+
+            return false;
         }
 
         public async Task<bool> DeleteMemberAsync(int memberId, CancellationToken ct)

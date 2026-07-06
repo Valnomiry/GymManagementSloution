@@ -1,6 +1,7 @@
 ﻿//using GymManagement.BLL.ViewModels.Members;
 using GymManagement.BLL.ViewModels.Members;
 using GymManagement.DAL.Models.Enums;
+using Microsoft.AspNetCore.Http;
 using System.ComponentModel.DataAnnotations;
 
 namespace GymManagement.BLL.ViewModels.Members
@@ -47,5 +48,9 @@ namespace GymManagement.BLL.ViewModels.Members
 
         [Required(ErrorMessage = "Health record is required")]
         public HealthRecordViewModel HealthRecordViewModel { get; set; } = default!;
+
+        [Required(ErrorMessage = "Photo is required")]
+        [Display(Name = "Member Photo")]
+        public IFormFile Photo { get; set; }
     }
 }

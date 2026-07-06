@@ -1,10 +1,13 @@
 using GymManagement.BLL;
+using GymManagement.BLL.Services.Attachment;
 using GymManagement.BLL.Services.Classes;
 using GymManagement.BLL.Services.Interfaces;
 using GymManagement.DAL.DataSeeding;
+using GymManagement.DAL.Models;
 using GymManagement.DAL.Repositories.Clasess;
 using GymManagement.DAL.Repositories.Interfaces;
 using GymManagement.DbContexts;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymManagement
@@ -32,12 +35,17 @@ namespace GymManagement
             builder.Services.AddAutoMapper(M => M.AddProfile(new MappingProfile()));
             builder.Services.AddScoped<ISessionService, SessionService>();
             builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+            builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>()
+                .AddEntityFrameworkStores<GymDbContext>();
 
             var app = builder.Build();
 
             using var scope = app.Services.CreateScope();
             var _context = scope.ServiceProvider.GetRequiredService<GymDbContext>();
             var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
             var folderPath = Path.Combine(app.Environment.ContentRootPath, "wwwroot", "files");
 
@@ -47,7 +55,7 @@ namespace GymManagement
                 await _context.Database.MigrateAsync();
             }
             await GymDataSeeding.SeedDataAsync(_context, folderPath, logger, CancellationToken.None);
-
+            await IdentityDataSeeding.SeedIdentityDataAsync(userManager, roleManager, logger);
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {
@@ -59,6 +67,7 @@ namespace GymManagement
             app.UseHttpsRedirection();
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();

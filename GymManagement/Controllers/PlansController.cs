@@ -1,9 +1,11 @@
 using GymManagement.BLL.Services.Interfaces;
 using GymManagement.BLL.ViewModels.Plans;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymManagement.Controllers
 {
+    [Authorize(Roles = "SuperAdmin")]
     public class PlansController : Controller
     {
         private readonly IPlanService _planService;

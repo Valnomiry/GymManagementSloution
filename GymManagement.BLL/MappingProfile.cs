@@ -15,7 +15,7 @@ namespace GymManagement.BLL
                     BuildingNumber = S.BuildingNumber,
                     Street = S.Street,
                     City = S.City
-                })).ForMember(D => D.Adress, M => M.MapFrom(S => new HealthRecord()
+                })).ForMember(D => D.HealthRecord , M => M.MapFrom(S => new HealthRecord()
                 {
                     Height = S.HealthRecordViewModel.Height,
                     Weight = S.HealthRecordViewModel.Weight,
